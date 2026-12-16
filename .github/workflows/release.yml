@@ -1,0 +1,96 @@
+name: Release
+
+# Publishing a release (tag vX.Y.Z) builds FFExtraOptions.dll and
+# FFWeatherControl.dll with llvm-mingw and attaches
+# FF-Extra-Options-vX.Y.Z.zip to it. The tag has to match VERSION in
+# CMakeLists.txt. Run it by hand (Actions > Release > Run workflow) to just
+# build and get the zip as an artifact.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  LLVM_MINGW_VERSION: "20260922"
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    outputs:
+      name: ${{ steps.name.outputs.name }}
+    steps:
+      # The FH2 Mod Platform is the external/fh2-mod-platform submodule.
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Install llvm-mingw + ninja
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends ninja-build
+          curl -fsSL "https://github.com/mstorsjo/llvm-mingw/releases/download/${LLVM_MINGW_VERSION}/llvm-mingw-${LLVM_MINGW_VERSION}-ucrt-ubuntu-22.04-x86_64.tar.xz" -o llvm-mingw.tar.xz
+          sudo mkdir -p /opt/llvm-mingw
+          sudo tar -xJf llvm-mingw.tar.xz -C /opt/llvm-mingw --strip-components=1
+
+      - name: Name the build
+        id: name
+        run: |
+          version=$(sed -n 's/^project([^ ]* VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          echo "CMakeLists.txt version: $version"
+          if [[ "$GITHUB_EVENT_NAME" == release ]]; then
+            tag="${{ github.event.release.tag_name }}"
+            if [[ "${tag#[vV]}" != "$version" ]]; then
+              echo "::error::Tag $tag doesn't match VERSION $version in CMakeLists.txt; bump it first."
+              exit 1
+            fi
+            echo "name=FF-Extra-Options-${tag}" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=FF-Extra-Options-v${version}-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE=external/fh2-mod-platform/cmake/mingw-w64-x86_64.cmake
+          cmake --build build
+
+      - name: Stage dist/
+        run: |
+          mkdir -p dist/fh2ff-mods dist/FFWeatherControl
+          cp build/FFExtraOptions.dll build/FFWeatherControl.dll dist/fh2ff-mods/
+          cp README.md dist/
+          cp weather/LICENSE weather/CREDITS.md dist/FFWeatherControl/
+
+      - name: Upload dist/
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.name.outputs.name }}
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.name }}
+          path: dist
+
+      - name: Zip
+        run: cd dist && zip -r -9 "../${{ needs.build.outputs.name }}.zip" .
+
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          ZIP: ${{ needs.build.outputs.name }}.zip
+        run: gh release upload "$TAG" "$ZIP" --repo "$GITHUB_REPOSITORY" --clobber
