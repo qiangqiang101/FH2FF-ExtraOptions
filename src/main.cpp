@@ -190,7 +190,8 @@ FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* api) {
     info.name             = "FF Extra Options";
     info.version          = FFEO_VERSION;
     info.platform_version = FH2MOD_PLATFORM_VERSION;
-    info.check_updates    = 0;
+    info.check_updates    = 1;
+    info.github_repo      = "qiangqiang101/FH2FF-ExtraOptions";
     info.description      = "Extra Options' features for Fast & Furious: skip the intro, the minimap following the camera, and more.";
     g_mod                 = api->register_mod(&info);
     if (!g_mod) return 1;
