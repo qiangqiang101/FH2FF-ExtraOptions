@@ -1,25 +1,25 @@
-// Garage Photo Mode: View (the Back button) takes Photo Mode in the garage, as Extra Options' (fh2/showroom_photo.c,
-// its stateflow edit in fh2/garage.c) does in FH2, at Fast & Furious's sites. The car stays in the garage and Photo
-// Mode's camera looks round it; B goes back to the page. The pages: the garage's car once picked (Fast & Furious's
-// garage, InWorldCarSelectConfirm), the car view (CarView, CarViewPauseMenu) and the paint screen (CarColorSelect).
+// Garage Photo Mode: View (the Back button) takes Photo Mode in the garage once you've picked a car, as Extra Options'
+// (fh2/showroom_photo.c, its stateflow edit in fh2/garage.c) does in FH2's car view, at Fast & Furious's sites. The car
+// stays in the garage and Photo Mode's camera looks round it; B goes back to the page. Fast & Furious's garage shows the
+// car on InWorldCarSelectConfirm (garage.xml's ui_screens.show_in_world_car_select_confirm); FH2's car view, pause-menu
+// car view and paint screen, which Extra Options does, aren't in it.
 //
 //  - The flow: ui_screens.xml (the platform's own copy, so it's edited as the game reads it: CXML4Resource's parse,
 //    its vtable slot game+0x2F0D330, game+0x1405900; the resource's name +0xB8, its text +0xE0 and length +0xE8) gets
-//    Extra Options' edit: show_in_world_car_select_confirm, show_view_car, show_view_car_from_pause and car_color_select
-//    become _fh2_<name>, each with a _fh2_photo transition on its page, and a show_<name> of ours around it goes from
-//    that transition to free look on, ui_screens.show_photo_mode, free look off and back to the page. Its hook goes in
-//    straight after skip_intro.cpp's (kGaragePhotoFlow): the game reads the file a few seconds after its code is up.
+//    Extra Options' edit for that state: show_in_world_car_select_confirm becomes _fh2_<name>, with a _fh2_photo
+//    transition on its page, and a show_<name> of ours around it goes from that transition to free look on,
+//    ui_screens.show_photo_mode, free look off and back to the page. Its hook goes in straight after skip_intro.cpp's
+//    (kGaragePhotoFlow): the game reads the file a few seconds after its code is up.
 //  - The transition: a page takes the transitions registered for its class and the classes it's made from
 //    (States::ShowUIScreen's constructor, game+0x2498C0, as the flow is read), so _fh2_photo is registered before the
-//    parse, for CarViewBase (SceneTransition<CarViewBase>, game+0xCE2360: CarView, CarViewPauseMenu and
-//    InWorldCarSelectConfirm are made from it) and CarColorSelect (game+0xCBA1A0). Not for InWorldCarSelectConfirm as
-//    well: the name twice on its page, and it didn't take it. (The constructors were found by the vtables they install:
-//    they're the same instructions, and the exes' function pairing gave ControllerOptions' for CarViewBase's.)
-//  - The button: the pages' set-up and update (InWorldCarSelectConfirm game+0x2E3CC40 / 0x2E3CC80, CarView 0x2E1C088 /
-//    0x2E1C0C8, CarViewPauseMenu 0x2DAD328 / 0x2DAD368, CarColorSelect 0x2E0F280 / 0x2E0F2C0) put "Take photo"
-//    (HelpButtons 0x8A64) on the help bar's View slot (game+0xD44610 the help bar, game+0xB39A50 its label), and View
-//    pressed queues the _fh2_photo event on the page's behaviour (game+0x1449ED0). The pad's read whether or not the
-//    game's window has the focus (NoPause feeds it the pad in the background).
+//    parse, for CarViewBase (SceneTransition<CarViewBase>, game+0xCE2360), which InWorldCarSelectConfirm is made from.
+//    Not for InWorldCarSelectConfirm as well: the name twice on its page, and it didn't take it. (The constructor was
+//    found by the vtable it installs: they're all the same instructions, and the exes' function pairing gave
+//    ControllerOptions' for CarViewBase's.)
+//  - The button: the page's set-up and update (game+0x2E3CC40 / 0x2E3CC80) put "Take photo" (HelpButtons 0x8A64) on
+//    the help bar's View slot (game+0xD44610 the help bar, game+0xB39A50 its label), and View pressed queues the
+//    _fh2_photo event on the page's behaviour (game+0x1449ED0). The pad's read whether or not the game's window has
+//    the focus (NoPause feeds it the pad in the background).
 //  - Photo Mode: its start (PhotoModeScene's slot game+0x2E5DB58, shared with photo_mode.cpp) sets the page's
 //    showroom flag (+0x11C9) when the camera is the garage's (CUICarTargetCamera); its source camera (the call at
 //    game+0xDCD162) stays the garage's orbit camera. The camera (CUIPhotoModeCamera's update, slot game+0x2D99DE8)
@@ -43,9 +43,9 @@ namespace {
 constexpr uintptr_t kXmlParseSlot = 0x2F0D330, kXmlParse = 0x1405900, kAllocate = 0x3286D0, kFree = 0x322A70;
 // SceneTransition<T>'s constructors, each found by the vtable it installs (RTTI): they're all the same instructions,
 // so the exes' function pairing can't tell them apart (it paired FH2's CarViewBase one with ControllerOptions').
-// CarViewBase's covers CarView, CarViewPauseMenu and InWorldCarSelectConfirm (pages take their classes' transitions up the
-// chain): one of InWorldCarSelectConfirm's own as well made the name twice on its page, and the page didn't take it.
-constexpr uintptr_t kTransitions[] = {0xCE2360 /* CarViewBase */, 0xCBA1A0 /* CarColorSelect */};
+// CarViewBase's covers InWorldCarSelectConfirm (pages take their classes' transitions up the chain): one of
+// InWorldCarSelectConfirm's own as well made the name twice on its page, and the page didn't take it.
+constexpr uintptr_t kTransitions[] = {0xCE2360 /* CarViewBase */};
 constexpr int kNumTransitions     = sizeof kTransitions / sizeof kTransitions[0];
 constexpr uintptr_t kFireEvent = 0x1449ED0;
 constexpr uintptr_t kHelpBar = 0xD44610, kHelpButton = 0xB643E0, kProperty = 0x1608370, kAttachedProperty = 0x354ED60,
@@ -73,10 +73,7 @@ struct Page {
     uintptr_t init_slot, init, update_slot, update;
 };
 constexpr Page kPages[] = {
-    {"the garage's car view", 0x2E1C088, 0xCEF3E0, 0x2E1C0C8, 0xCF2A50},
-    {"the pause menu's car view", 0x2DAD328, 0xD4E360, 0x2DAD368, 0xCF2A50},
-    {"the paint screen", 0x2E0F280, 0xCCD990, 0x2E0F2C0, 0xCCFFC0},
-    {"the garage's car select", 0x2E3CC40, 0xD4F2C0, 0x2E3CC80, 0xCF2A50},   // InWorldCarSelectConfirm: Fast & Furious's garage
+    {"the garage's car select", 0x2E3CC40, 0xD4F2C0, 0x2E3CC80, 0xCF2A50},   // InWorldCarSelectConfirm
 };
 constexpr int kNumPages = sizeof kPages / sizeof kPages[0];
 
@@ -108,12 +105,6 @@ void* g_updating      = nullptr;   // the photo camera in its update (the UI thr
     "<node id=\"_restore_camera\" state=\"{free_look_off}\"><exit target=\"_preview\" /></node></state>"
 
 constexpr char kFlows[] =
-    GARAGE_PHOTO_FLOW("show_view_car", "<exit id=\"get_in_car\" /><exit id=\"back\" />",
-                      "<exit id=\"get_in_car\" target=\".get_in_car\" /><exit id=\"back\" target=\".back\" />")
-    GARAGE_PHOTO_FLOW("show_view_car_from_pause", "", "")
-    GARAGE_PHOTO_FLOW("car_color_select", "<exit id=\"done\" /><exit id=\"done_but_browse\" /><exit id=\"back\" />",
-                      "<exit id=\"done\" target=\".done\" /><exit id=\"done_but_browse\" target=\".done_but_browse\" />"
-                      "<exit id=\"back\" target=\".back\" />")
     GARAGE_PHOTO_FLOW("show_in_world_car_select_confirm", "<exit id=\"select_car\" /><exit id=\"back\" />",
                       "<exit id=\"select_car\" target=\".select_car\" /><exit id=\"back\" target=\".back\" />");
 #undef GARAGE_PHOTO_FLOW
@@ -122,9 +113,6 @@ struct FlowEdit {
     const char *state, *behavior;
 };
 constexpr FlowEdit kEdits[] = {
-    {"show_view_car", "UIPageCarView"},
-    {"show_view_car_from_pause", "UIPageCarViewPauseMenu"},
-    {"car_color_select", "UIPageCarColorSelect"},
     {"show_in_world_car_select_confirm", "UIPageInWorldCarSelectConfirm"},
 };
 
@@ -338,8 +326,8 @@ template <int I> void on_update(void* page) {
     } __except (EXCEPTION_EXECUTE_HANDLER) {
     }
 }
-constexpr PageFn kOnInit[]   = {&on_init<0>, &on_init<1>, &on_init<2>, &on_init<3>};
-constexpr PageFn kOnUpdate[] = {&on_update<0>, &on_update<1>, &on_update<2>, &on_update<3>};
+constexpr PageFn kOnInit[]   = {&on_init<0>};
+constexpr PageFn kOnUpdate[] = {&on_update<0>};
 static_assert(sizeof kOnInit / sizeof kOnInit[0] == kNumPages);
 
 // ---- Photo Mode ----
@@ -481,7 +469,7 @@ constexpr EffectsFn kOnEffects[] = {&on_effects<0>, &on_effects<1>, &on_effects<
 
 void init() {
     g_on = add_switch("GaragePhoto", "On", "Photo Mode in the garage (View)",
-                      "In the garage (a car you've picked, its car view) and the paint screen, View takes Photo Mode with the car where it is. B comes back.",
+                      "In the garage, once you've picked a car, View takes Photo Mode with the car where it is. B comes back.",
                       true, [](bool on) { g_on = on; });
 }
 

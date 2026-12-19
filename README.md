@@ -20,7 +20,7 @@ Unzip the release next to `azimuth.exe`: `FFExtraOptions.dll` and `FFWeatherCont
 | Driver: The Stig drives your car | Driver model selector | `[Driver] Model=0` |
 | Return to garage: X in the pause menu, after a Yes / No | Return to garage | `[ReturnGarage] On=1` |
 | Photo Mode: unrestricted camera (with its altitude shown), RB hides the driver | Unrestricted Photo Mode, photo driver visibility | `[PhotoMode] FreeCamera=1`, `DriverButton=1` |
-| Photo Mode in the garage: View once you've picked a car in the garage, in the car view and on the paint screen | Showroom Photo Mode | `[GaragePhoto] On=1` |
+| Photo Mode in the garage: View once you've picked a car | Showroom Photo Mode | `[GaragePhoto] On=1` |
 | Power in hp, PS or kW (the car select) | Display units | `[Units] Power=0` |
 | Master volume; the game's audio sliders silent at 0 | Audio volume | `[Audio] MasterVolume=100`, `SilentAtZero=1` |
 | Multiplayer and user-content privileges allowed | Parental checks | `[Unlocks] Privileges=0` |
