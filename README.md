@@ -1,6 +1,6 @@
 # FF Extra Options
 
-[Extra Options](https://github.com/qiangqiang101/ForzaHorizon2_ExtraOptions)' features for **Forza Horizon 2 Presents Fast & Furious**, as an [FH2 Mod Platform](https://github.com/Trinculo54/fh2-mod-platform) mod. Extra Options patches Forza Horizon 2's exe and doesn't run in Fast & Furious; each feature here is its FH2 counterpart, with Fast & Furious's addresses and checks.
+[Extra Options](https://github.com/RokkuDayo/ForzaHorizon2_ExtraOptions)' features for **Forza Horizon 2 Presents Fast & Furious**, as an [FH2 Mod Platform](https://github.com/Trinculo54/fh2-mod-platform) mod. Extra Options patches Forza Horizon 2's exe and doesn't run in Fast & Furious; each feature here is its FH2 counterpart, with Fast & Furious's addresses and checks.
 
 ## Install
 
@@ -43,4 +43,4 @@ cmake --build build
 
 ## Credits
 
-The features, and what's known about the game behind them, are Extra Options' (RokkuDayo, qiangqiang101 and contributors).
+The features, and what's known about the game behind them, are Extra Options' (RokkuDayo and contributors).
