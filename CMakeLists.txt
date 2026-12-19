@@ -7,7 +7,7 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif()
 
-# The FH2 Mod Platform's source (fh2mod_api): 2.10.0 or later (API 13, Fast & Furious).
+# The FH2 Mod Platform's source (fh2mod_api): 2.10.0 or later (API 14, Fast & Furious).
 set(FFEO_PLATFORM "${CMAKE_SOURCE_DIR}/external/fh2-mod-platform" CACHE PATH "The FH2 Mod Platform's source")
 if(NOT EXISTS "${FFEO_PLATFORM}/CMakeLists.txt")
     message(FATAL_ERROR "FH2 Mod Platform not found at ${FFEO_PLATFORM}. Run: git submodule update --init")

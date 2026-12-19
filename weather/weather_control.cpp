@@ -239,7 +239,7 @@ void save_hour(float hour) {
 } // namespace
 
 FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* api) {
-    if (api->api_version < 13 || api->game() != FH2MOD_GAME_FF) return 1;
+    if (api->api_version < 14 || api->game() != FH2MOD_GAME_FF) return 1;
     g_api = api;
     FH2ModInfo info{};
     info.size             = sizeof info;

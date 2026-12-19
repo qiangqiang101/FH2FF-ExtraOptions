@@ -1,5 +1,5 @@
 // FF Extra Options: Extra Options' features for Forza Horizon 2 Presents Fast & Furious (the 27 Jul 2015 exe), as an
-// FH2 Mod Platform mod (platform 2.10.0, API 13). It goes in fh2ff-mods next to azimuth.exe. Extra Options itself
+// FH2 Mod Platform mod (platform 2.10.0, API 14). It goes in fh2ff-mods next to azimuth.exe. Extra Options itself
 // (ForzaHorizon2_ExtraOptions) patches FH2's 24 Nov 2015 exe and doesn't run in Fast & Furious; each feature here is
 // its FH2 counterpart's, with Fast & Furious's addresses and checks. Each one's settings are on its MODS page and in
 // fh2ff-mods\FFExtraOptions.ini.
@@ -181,9 +181,9 @@ FH2MOD_START_FIRST
 
 FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* api) {
     using namespace ffeo;
-    // Fast & Furious came with API 13. Asking which game runs also tells the platform this mod knows: in Fast &
+    // Fast & Furious came with API 14. Asking which game runs also tells the platform this mod knows: in Fast &
     // Furious it refuses hooks from mods that never asked, as they were made for Forza Horizon 2.
-    if (api->api_version < 13 || api->game() != FH2MOD_GAME_FF) return 1;
+    if (api->api_version < 14 || api->game() != FH2MOD_GAME_FF) return 1;
     g_api = api;
     FH2ModInfo info{};
     info.size             = sizeof info;

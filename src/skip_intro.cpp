@@ -6,7 +6,7 @@
 // (mov [rbp+0x880], ebx) before the list goes to the player. That store is hooked and the length changed as it's
 // stored, so the videos are never queued; nothing in the game's files is changed. The hook has to be in within a
 // second of the game's code being up, while every mod starts hooking at that moment (theirs queue up for half a second
-// or more, and the game was there first now and then): so it goes in from the platform's at_code_ready (API 13), on
+// or more, and the game was there first now and then): so it goes in from the platform's at_code_ready (API 14), on
 // the platform's own thread before any mod's wait_for_code returns. Without it (an older platform), from this mod's
 // start like the other features, which start after main.cpp's FH2MOD_START_FIRST has this mod's init run first.
 //
