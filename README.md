@@ -4,7 +4,7 @@
 
 ## Install
 
-Needs FH2 Mod Platform 2.10.0 or later (Fast & Furious support). Put `FFExtraOptions.dll` in `fh2ff-mods` next to `azimuth.exe`. Each feature is switched on and off on its page in the MODS tab (Pause > MODS, or Pause > Settings > MODS), and saved in `fh2ff-mods\FFExtraOptions.ini`.
+Unzip the release next to `azimuth.exe`: `FFExtraOptions.dll` and `FFWeatherControl.dll` go in `fh2ff-mods`, and the FH2 Mod Platform it needs (2.10.0 or later, for Fast & Furious) comes with it, as `DWrite.dll` and `d3dcompiler_47.dll`. If you already have a newer platform than the zip's (`fh2ff-mods\platform.log`'s first line says which), keep yours and don't copy those two. Each feature is switched on and off on its page in the MODS tab (Pause > MODS, or Pause > Settings > MODS), and saved in `fh2ff-mods\FFExtraOptions.ini`.
 
 ## Features
 

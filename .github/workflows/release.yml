@@ -1,7 +1,8 @@
 name: Release
 
-# Publishing a release (tag vX.Y.Z) builds FFExtraOptions.dll and
-# FFWeatherControl.dll with llvm-mingw and attaches
+# Publishing a release (tag vX.Y.Z) builds FFExtraOptions.dll,
+# FFWeatherControl.dll and the FH2 Mod Platform they run on (the submodule's
+# version: DWrite.dll and d3dcompiler_47.dll) with llvm-mingw and attaches
 # FF-Extra-Options-vX.Y.Z.zip to it. The tag has to match VERSION in
 # CMakeLists.txt. Run it by hand (Actions > Release > Run workflow) to just
 # build and get the zip as an artifact.
@@ -58,6 +59,9 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_TOOLCHAIN_FILE=external/fh2-mod-platform/cmake/mingw-w64-x86_64.cmake
           cmake --build build
+          # The FH2 Mod Platform (the submodule's version), bundled so one zip installs everything: it's
+          # d3dcompiler_47.dll, with a copy named DWrite.dll (Azimuth 1.0.1 and later load that one).
+          cmake --build build --target fh2mod_platform
 
       - name: Stage dist/
         run: |
@@ -65,6 +69,10 @@ jobs:
           cp build/FFExtraOptions.dll build/FFWeatherControl.dll dist/fh2ff-mods/
           cp README.md dist/
           cp weather/LICENSE weather/CREDITS.md dist/FFWeatherControl/
+          # next to azimuth.exe, as the platform's own release puts them
+          cp build/platform/d3dcompiler_47.dll build/platform/DWrite.dll dist/
+          cp external/fh2-mod-platform/LICENSE dist/LICENSE-FH2ModPlatform.txt
+          cp external/fh2-mod-platform/third_party/minhook/LICENSE.txt dist/LICENSE-MinHook.txt
 
       - name: Upload dist/
         uses: actions/upload-artifact@v4
